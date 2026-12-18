@@ -28,3 +28,10 @@ python src/task_manager.py done 1
 - [Начало работы](wiki/Начало-работы.md)
 - [Окружение для разработки системы](wiki/Окружение-для-разработки-системы.md)
 - [Документация](Docs/Our-team.md)
+
+## Лабораторные работы 2.0–2.2
+
+- [Проект Unlimited Parts — PUL-Web](https://github.com/users/grimsled/projects/1) — бэклог, спринты, kanban-доска и запросы.
+- [Рабочие элементы](https://github.com/grimsled/proginj_susarov/issues) — учебные задачи.
+- [Мониторинг проекта](https://github.com/users/grimsled/projects/1/insights) — графики и трудоёмкость.
+- [Результаты и расчёт ёмкости спринта](Docs/Planning-2.md).
