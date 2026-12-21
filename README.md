@@ -35,3 +35,8 @@ python src/task_manager.py done 1
 - [Рабочие элементы](https://github.com/grimsled/proginj_susarov/issues) — учебные задачи.
 - [Мониторинг проекта](https://github.com/users/grimsled/projects/1/insights) — графики и трудоёмкость.
 - [Результаты и расчёт ёмкости спринта](Docs/Planning-2.md).
+
+## Лабораторная работа 3
+
+- [План «Поставка Веб-приложения»](https://github.com/users/grimsled/projects/1/views/7) — календарь двух команд, итерации, веха и согласование зависимостей.
+- [Результаты работы](Docs/Delivery-3.md) — расписание и обоснование переноса задач.
