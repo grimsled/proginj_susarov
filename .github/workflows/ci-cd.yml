@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   PYTHON_VERSION: '3.12'
   PYTHONUTF8: '1'
@@ -19,13 +23,16 @@ jobs:
     name: Build and test
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Runner capabilities
@@ -46,7 +53,7 @@ jobs:
       - name: Build site and package
         run: python scripts/build.py
       - name: Publish test report and package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: drop
           path: |
@@ -55,3 +62,48 @@ jobs:
             dist/site/
           if-no-files-found: error
           retention-days: 14
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+      - name: Publish Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: drop
+          path: release
+      - name: Verify build package
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import zipfile
+          from pathlib import Path
+          with zipfile.ZipFile("release/task-manager.zip") as archive:
+              assert archive.testzip() is None
+              revision = json.loads(archive.read("web/build.json"))["revision"]
+              assert revision == os.environ["GITHUB_SHA"], "Commit mismatch"
+          assert Path("release/test-results.txt").is_file()
+          print("Package and test report verified:", revision)
+          PY
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
