@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Менеджер задач</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1d2735; background: #f2f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #17304d; color: white; padding: 24px max(24px, calc((100% - 820px) / 2)); }
+    header p { color: #c7d8e8; margin: 6px 0 0; }
+    h1 { margin: 0; font-size: 26px; }
+    main { max-width: 868px; padding: 24px; margin: 0 auto; }
+    .panel { border: 1px solid #dce4ed; border-radius: 12px; background: white; padding: 24px; margin-bottom: 16px; }
+    label { font-weight: 600; display: block; margin-bottom: 8px; }
+    .entry { display: flex; gap: 8px; }
+    input[type=text] { flex: 1; min-width: 0; padding: 12px; font: inherit; border-radius: 7px; border: 1px solid #a8b4c3; }
+    button { cursor: pointer; font: inherit; border: 1px solid transparent; padding: 10px 14px; border-radius: 7px; }
+    button[type=submit] { background: #1963af; color: white; }
+    button[type=submit]:hover { background: #134e90; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filters button { background: #edf2f8; color: #34465a; }
+    .filters button[aria-pressed=true] { background: #d8e9fa; color: #164e91; border-color: #90b6df; }
+    .stats { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    h2 { margin: 0; font-size: 19px; }
+    ul { list-style: none; padding: 0; margin: 18px 0 0; }
+    li { display: flex; align-items: center; gap: 12px; border-top: 1px solid #e2e7ee; padding: 14px 0; }
+    li label { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; margin: 0; font-weight: 400; overflow-wrap: anywhere; }
+    li input { accent-color: #1963af; width: 19px; height: 19px; flex-shrink: 0; }
+    li.done span { text-decoration: line-through; color: #64748b; }
+    li button { background: #fff; color: #a12c32; border-color: #e8c4c7; }
+    .muted { color: #54687e; font-size: 14px; }
+    #message { min-height: 1.3em; margin-bottom: 0; }
+    footer { max-width: 868px; margin: 0 auto; padding: 0 24px 24px; color: #54687e; font-size: 13px; }
+    @media (max-width: 520px) { .entry { flex-direction: column; } .panel { padding: 16px; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Менеджер задач</h1>
+  <p>Учебный проект по программной инженерии</p>
+</header>
+<main>
+  <section class="panel">
+    <form id="task-form">
+      <label for="task-title">Новая задача</label>
+      <div class="entry">
+        <input id="task-title" type="text" maxlength="200" placeholder="Например, проверить сборку" required>
+        <button type="submit">Добавить</button>
+      </div>
+      <p id="message" role="status" class="muted"></p>
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="tasks-heading">
+    <div class="stats">
+      <h2 id="tasks-heading">Мои задачи</h2>
+      <span id="stats" class="muted"></span>
+    </div>
+    <div class="filters" aria-label="Фильтр списка">
+      <button type="button" data-filter="all" aria-pressed="true">Все</button>
+      <button type="button" data-filter="active" aria-pressed="false">В работе</button>
+      <button type="button" data-filter="done" aria-pressed="false">Выполнены</button>
+    </div>
+    <ul id="task-list"></ul>
+    <p id="empty" class="muted">Задач пока нет.</p>
+  </section>
+  <p class="muted">Задачи сохраняются локально в браузере.</p>
+</main>
+<footer id="build">Версия сборки: локальная</footer>
+<script>
+"use strict";
+const storageKey = "proginj_susarov_tasks_v1";
+const titleInput = document.getElementById("task-title");
+const list = document.getElementById("task-list");
+const message = document.getElementById("message");
+let filter = "all";
+let tasks = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  if (Array.isArray(saved)) {
+    tasks = saved.filter(task => task && Number.isInteger(task.id) &&
+      typeof task.title === "string" && typeof task.done === "boolean");
+  }
+} catch (_) {
+  message.textContent = "Не удалось прочитать сохранённые задачи.";
+}
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(tasks));
+  } catch (_) {
+    message.textContent = "Не удалось сохранить изменения в браузере.";
+  }
+}
+function render() {
+  document.getElementById("stats").textContent =
+    "Выполнено: " + tasks.filter(task => task.done).length + " из " + tasks.length;
+  list.replaceChildren();
+  const visible = tasks.filter(task => filter === "all" ||
+    (filter === "done" ? task.done : !task.done));
+  document.getElementById("empty").hidden = visible.length > 0;
+  for (const task of visible) {
+    const row = document.createElement("li");
+    row.classList.toggle("done", task.done);
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.done;
+    const title = document.createElement("span");
+    title.textContent = task.title;
+    label.append(check, title);
+    check.addEventListener("change", () => {
+      task.done = check.checked;
+      message.textContent = task.done ? "Задача выполнена." : "Задача возвращена в работу.";
+      save();
+      render();
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Удалить";
+    remove.setAttribute("aria-label", "Удалить задачу: " + task.title);
+    remove.addEventListener("click", () => {
+      tasks = tasks.filter(item => item.id !== task.id);
+      message.textContent = "Задача удалена.";
+      save();
+      render();
+    });
+    row.append(label, remove);
+    list.append(row);
+  }
+}
+document.getElementById("task-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const title = titleInput.value.trim();
+  if (!title) return;
+  tasks.push({id: Math.max(0, ...tasks.map(task => task.id)) + 1, title, done: false});
+  titleInput.value = "";
+  message.textContent = "Задача добавлена.";
+  save();
+  render();
+  titleInput.focus();
+});
+document.querySelectorAll("[data-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    filter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(item =>
+      item.setAttribute("aria-pressed", String(item === button)));
+    render();
+  });
+});
+render();
+fetch("./build.json", {cache: "no-store"})
+  .then(response => response.ok ? response.json() : Promise.reject())
+  .then(info => {
+    document.getElementById("build").textContent = "Версия сборки: " + info.revision.slice(0, 12);
+  }).catch(() => {});
+</script>
+</body>
+</html>
