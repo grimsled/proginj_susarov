@@ -1,0 +1,57 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: '3.12'
+  PYTHONUTF8: '1'
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Runner capabilities
+        run: |
+          echo "Runner: $RUNNER_NAME ($RUNNER_OS / $RUNNER_ARCH)"
+          python --version
+          git --version
+          uname -srm
+      - name: Restore dependencies
+        run: echo "Standard library only; no external packages required."
+      - name: Compile
+        run: python -m compileall -q src scripts
+      - name: Unit tests
+        shell: bash
+        run: |
+          mkdir -p dist
+          python -m unittest discover -s tests -v 2>&1 | tee dist/test-results.txt
+      - name: Build site and package
+        run: python scripts/build.py
+      - name: Publish test report and package
+        uses: actions/upload-artifact@v4
+        with:
+          name: drop
+          path: |
+            dist/task-manager.zip
+            dist/test-results.txt
+            dist/site/
+          if-no-files-found: error
+          retention-days: 14
