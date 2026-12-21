@@ -25,18 +25,14 @@ python src/task_manager.py done 1
 Страницы документации в репозитории:
 
 - [Домашняя страница](wiki/Home.md)
-- [Начало работы](wiki/Начало-работы.md)
-- [Окружение для разработки системы](wiki/Окружение-для-разработки-системы.md)
-- [Документация](Docs/Our-team.md)
 
-## Лабораторные работы 2.0–2.2
+## Лабораторные работы 4.0–4.2
 
-- [Проект Unlimited Parts — PUL-Web](https://github.com/users/grimsled/projects/1) — бэклог, спринты, kanban-доска и запросы.
-- [Рабочие элементы](https://github.com/grimsled/proginj_susarov/issues) — учебные задачи.
-- [Мониторинг проекта](https://github.com/users/grimsled/projects/1/insights) — графики и трудоёмкость.
-- [Результаты и расчёт ёмкости спринта](Docs/Planning-2.md).
+[![CI/CD](https://github.com/grimsled/proginj_susarov/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/grimsled/proginj_susarov/actions/workflows/ci-cd.yml)
 
-## Лабораторная работа 3
+- [Веб-версия менеджера задач](https://grimsled.github.io/proginj_susarov/) — развёртывание GitHub Pages.
+- [Конвейер GitHub Actions](.github/workflows/ci-cd.yml) — сборка, тесты, артефакт и доставка.
+- [Тесты](tests/test_task_manager.py) и [скрипт сборки](scripts/build.py).
+- [Результаты лабораторных работ](Docs/CI-CD-4.md) — настройки обработчика, подтверждённые запуски и проверка сайта.
 
-- [План «Поставка Веб-приложения»](https://github.com/users/grimsled/projects/1/views/7) — календарь двух команд, итерации, веха и согласование зависимостей.
-- [Результаты работы](Docs/Delivery-3.md) — расписание и обоснование переноса задач.
+Локальная проверка: `python -m unittest discover -s tests -v`; сборка: `python scripts/build.py`.
