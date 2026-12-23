@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Менеджер задач">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#163a65"/>
+  <rect x="13" y="11" width="38" height="45" rx="6" fill="#ffffff"/>
+  <rect x="23" y="7" width="18" height="9" rx="4" fill="#86c5f4"/>
+  <g fill="none" stroke="#16845e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 24l3 3 6-7"/>
+    <path d="M20 37l3 3 6-7"/>
+    <path d="M20 50l3 3 6-7"/>
+  </g>
+  <g stroke="#163a65" stroke-width="3" stroke-linecap="round">
+    <path d="M34 24h11"/>
+    <path d="M34 37h11"/>
+    <path d="M34 50h11"/>
+  </g>
+</svg>
