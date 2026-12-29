@@ -26,12 +26,14 @@ jobs:
 
       - name: Runner capabilities (Windows)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: cmd
         run: |
-          Write-Host "Runner: $env:RUNNER_NAME ($env:RUNNER_OS / $env:RUNNER_ARCH)"
-          git --version
-          python --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          echo Runner: %RUNNER_NAME% (%RUNNER_OS% / %RUNNER_ARCH%)
+          git --version || exit /b 1
+          set "PYTHON=python"
+          python --version >nul 2>&1
+          if errorlevel 1 set "PYTHON=py -3"
+          %PYTHON% --version || exit /b 1
 
       - name: Checkout
         uses: actions/checkout@v6
@@ -48,14 +50,14 @@ jobs:
 
       - name: Compile and test (Windows)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: cmd
         run: |
-          python -m compileall -q src scripts
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m unittest discover -s tests -v
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/build.py
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          set "PYTHON=python"
+          python --version >nul 2>&1
+          if errorlevel 1 set "PYTHON=py -3"
+          %PYTHON% -m compileall -q src scripts || exit /b 1
+          %PYTHON% -m unittest discover -s tests -v || exit /b 1
+          %PYTHON% scripts/build.py || exit /b 1
 
       - name: Publish local build artifact
         uses: actions/upload-artifact@v7
