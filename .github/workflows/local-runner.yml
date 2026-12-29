@@ -1,0 +1,66 @@
+name: 4.0 — Self-hosted runner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-runner:
+    name: Local runner — capabilities and build
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, lab-4-0]
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - name: Runner capabilities (Linux / macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          echo "Runner: $RUNNER_NAME ($RUNNER_OS / $RUNNER_ARCH)"
+          uname -srm
+          git --version
+          python3 --version
+
+      - name: Runner capabilities (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Write-Host "Runner: $env:RUNNER_NAME ($env:RUNNER_OS / $env:RUNNER_ARCH)"
+          git --version
+          python --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Compile and test (Linux / macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python3 -m compileall -q src scripts
+          python3 -m unittest discover -s tests -v
+          python3 scripts/build.py
+
+      - name: Compile and test (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          python -m compileall -q src scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/build.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish local build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: local-build
+          path: dist/task-manager.zip
+          if-no-files-found: error
+          retention-days: 14
